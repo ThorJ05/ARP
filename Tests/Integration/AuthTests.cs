@@ -45,6 +45,22 @@ public class AuthTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task Employee_who_has_left_cant_log_in()
+    {
+        // Arrange: Erik's last day was 30 September 2026 (seeded), and the right password is used
+        var client = api.CreateClient();
+
+        // Act
+        var response = await client.PostAsJsonAsync("/api/auth/login",
+            new LoginRequest(TestUsers.Erik, TestUsers.Password));
+
+        // Assert: refused with the same answer as a wrong password
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.StartsWith("Wrong email or password.", problem!.Detail);
+    }
+
+    [Fact]
     public async Task No_token_gives_401()
     {
         // Arrange

@@ -74,6 +74,8 @@ but leaves out the E2E tests.
 - Passwords are stored as a salted PBKDF2 hash (HMAC-SHA512, 210,000 iterations) using ASP.NET Core's
   `PasswordHasher`. Older hashes with fewer iterations are upgraded the next time the user logs in.
 - After 5 failed logins in a row the account is locked for 15 minutes. While it is locked the password is not checked.
+- An employee who has left can't log in after their last day of employment. Their login and history are kept,
+  so the accountant can still settle their holiday.
 - A failed login always gives the same answer, whether the email doesn't exist, the password is wrong
   or the account is locked. That way the login can't be used to find out which emails exist.
 
