@@ -11,9 +11,11 @@ public record LoginResult(bool Succeeded, AuthToken? Token, string? FailReason)
 
 // Login with email and password. After too many failed logins in a row the account is locked for a while,
 // and while it's locked we don't even check the password. The answer is the same for a wrong password,
-// an unknown email and a locked account, so you can't use the login to find out which emails exist.
+// an unknown email, a locked account and an employee who has left, so you can't use the login to find out
+// which emails exist.
 public class AuthService(
-    IUserRepository users, IPasswordHasher hasher, ITokenService tokens, IClock clock, LockoutSettings lockout)
+    IUserRepository users, IEmployeeRepository employees, IPasswordHasher hasher, ITokenService tokens,
+    IClock clock, LockoutSettings lockout)
 {
     public async Task<LoginResult> LoginAsync(string email, string password, CancellationToken ct = default)
     {
@@ -28,6 +30,10 @@ public class AuthService(
         if (check == PasswordCheck.Failed)
             return await WrongPasswordAsync(user, ct);
 
+        // an employee who has left can't log in after their last day (their history is kept)
+        if (await HasLeftAsync(user, ct))
+            return LoginResult.Failed("employment has ended");
+
         user.FailedLoginCount = 0;
         user.LockoutEndUtc = null;
         if (check == PasswordCheck.SuccessRehashNeeded)
@@ -35,6 +41,14 @@ public class AuthService(
 
         await users.UpdateLoginStateAsync(user, ct);
         return new LoginResult(true, tokens.CreateToken(user), null);
+    }
+
+    private async Task<bool> HasLeftAsync(User user, CancellationToken ct)
+    {
+        if (user.EmployeeId is not { } employeeId) return false; // the accountant and the system owner
+
+        var employee = await employees.GetByIdAsync(employeeId, ct);
+        return employee?.TerminationDate is { } lastDay && lastDay < clock.Today;
     }
 
     // hash anyway, so an unknown email or a locked account takes as long as a wrong password
