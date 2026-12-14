@@ -16,8 +16,67 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet test server/ARP.slnx --filter "Category!=E2E"
 
+  # The E2E tests click through the website, so the whole system runs here:
+  # PostgreSQL as a service, the API in Development (seeded test users) and the client.
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: holiday
+          POSTGRES_USER: holiday
+          POSTGRES_PASSWORD: holiday_dev_pw
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U holiday"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Build the API and the tests
+        run: dotnet build server/ARP.slnx
+
+      - name: Install the Playwright browser
+        run: pwsh server/Tests/bin/Debug/net10.0/playwright.ps1 install --with-deps chromium
+
+      - name: Start the API
+        run: nohup dotnet run --project server/API --no-build --launch-profile http > api.log 2>&1 &
+
+      - name: Start the client
+        working-directory: client
+        run: |
+          bun install --frozen-lockfile
+          nohup bun src/index.ts > ../client.log 2>&1 &
+
+      - name: Wait for the API and the client
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:5288/health > /dev/null && curl -sf http://localhost:3000 > /dev/null; then
+              echo "Both are running"; exit 0
+            fi
+            sleep 2
+          done
+          echo "The API or the client did not start"; cat api.log client.log; exit 1
+
+      - name: Run the E2E tests
+        run: dotnet test server/Tests --no-build --filter "Category=E2E"
+        env:
+          E2E: "1"
+
+      - name: Show the logs if something failed
+        if: failure()
+        run: cat api.log client.log
+
   deploy-api:
-    needs: backend
+    needs: [backend, e2e]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
@@ -29,7 +88,7 @@ jobs:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_API }}
 
   deploy-client:
-    needs: backend
+    needs: [backend, e2e]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:

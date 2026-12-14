@@ -36,8 +36,8 @@ Commit the updated `client/src/api/api.ts` in the same pull request as the backe
 
 ## Tests
 
-Run the tests with `dotnet test server/ARP.slnx`. GitHub Actions runs the same command on every pull request,
-but leaves out the E2E tests.
+Run the tests with `dotnet test server/ARP.slnx`. GitHub Actions runs all three kinds of tests on every push to
+master and every pull request. For the E2E tests it starts PostgreSQL, the API and the client first.
 
 - **Unit tests** (`Tests/Unit`): the holiday rules, which are plain code without a database:
   monthly accrual (full time, part time, start or end in the middle of a month, a new schedule in the
@@ -54,7 +54,7 @@ but leaves out the E2E tests.
   and the new balance. Docker must be running.
 - **E2E tests** (`Tests/E2E`): Playwright clicks through the website in a real browser: login, and an employee
   sends a request, the accountant declines it and the employee sees "Rejected". They need the whole system
-  running, so they are skipped unless `E2E=1` is set. To run them:
+  running, so they are skipped unless `E2E=1` is set. To run them locally:
   1. First time only: `pwsh server/Tests/bin/Debug/net10.0/playwright.ps1 install chromium`
   2. `docker compose up -d`, then `dotnet run --project server/API`, and `bun dev` in `client/`
   3. `$env:E2E = "1"; dotnet test server/Tests --filter "Category=E2E"`
