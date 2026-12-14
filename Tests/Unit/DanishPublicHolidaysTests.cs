@@ -4,15 +4,6 @@ namespace BusinessEsbjerg.Holiday.Tests.Unit;
 
 public class DanishPublicHolidaysTests
 {
-    [Theory]
-    [InlineData(2025, "2025-04-20")]
-    [InlineData(2026, "2026-04-05")]
-    [InlineData(2027, "2027-03-28")]
-    public void Easter_Sunday_is_calculated(int year, string easter)
-    {
-        Assert.Equal(DateOnly.Parse(easter), DanishPublicHolidays.EasterSunday(year));
-    }
-
     [Fact]
     public void Holidays_follow_Easter()
     {

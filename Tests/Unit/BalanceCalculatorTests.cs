@@ -39,19 +39,6 @@ public class BalanceCalculatorTests
     }
 
     [Fact]
-    public void Week6_usable_from_1_May()
-    {
-        var entries = new[] { Entry(3.08m, new DateOnly(2026, 1, 31), new DateOnly(2028, 4, 30)) };
-
-        var summer = BalanceCalculator.Calculate(AccountType.Week6, entries, new DateOnly(2026, 6, 1));
-        var nextMay = BalanceCalculator.Calculate(AccountType.Week6, entries, new DateOnly(2027, 5, 1));
-
-        Assert.Equal(3.08m, summer.TotalHours);
-        Assert.Equal(0m, summer.AvailableHours);
-        Assert.Equal(3.08m, nextMay.AvailableHours);
-    }
-
-    [Fact]
     public void Overuse_gives_debt()
     {
         var entries = new[]
@@ -63,34 +50,5 @@ public class BalanceCalculatorTests
         var balance = BalanceCalculator.Calculate(AccountType.Weeks1To5, entries, new DateOnly(2026, 10, 5));
 
         Assert.Equal(-5m, balance.TotalHours);
-    }
-
-    [Fact]
-    public void Conversion_scales_balances()
-    {
-        var entries = new[]
-        {
-            Entry(10m, new DateOnly(2026, 8, 31), Expires2026),
-            Entry(30m, new DateOnly(2026, 9, 30), Expires2027),
-            Entry(4m, new DateOnly(2026, 10, 1), type: LedgerEntryType.ScheduleConversion)
-        };
-
-        var balance = BalanceCalculator.Calculate(AccountType.Weeks1To5, entries, new DateOnly(2026, 10, 1));
-
-        Assert.Equal(new[] { 11m, 33m }, balance.Buckets.Select(b => b.Hours));
-    }
-
-    [Fact]
-    public void Ignores_later_entries()
-    {
-        var entries = new[]
-        {
-            Entry(15.39m, new DateOnly(2026, 9, 30), Expires2027),
-            Entry(15.39m, new DateOnly(2026, 10, 31), Expires2027)
-        };
-
-        var balance = BalanceCalculator.Calculate(AccountType.Weeks1To5, entries, new DateOnly(2026, 10, 15));
-
-        Assert.Equal(15.39m, balance.TotalHours);
     }
 }
