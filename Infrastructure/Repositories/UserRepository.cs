@@ -22,6 +22,12 @@ public class UserRepository(AppDbContext context) : IUserRepository
         return await db.GetTable<User>().FirstOrDefaultAsync(u => u.Id == id, ct);
     }
 
+    public async Task<User?> GetByEmployeeIdAsync(Guid employeeId, CancellationToken ct = default)
+    {
+        await using var db = context.CreateLinqToDBConnection();
+        return await db.GetTable<User>().FirstOrDefaultAsync(u => u.EmployeeId == employeeId, ct);
+    }
+
     public async Task<bool> EmailExistsAsync(string email, CancellationToken ct = default)
     {
         await using var db = context.CreateLinqToDBConnection();

@@ -38,6 +38,22 @@ public class UserService(IUserRepository users, IEmployeeRepository employees, I
         return new CreateEmployeeResult(false, employee.Id, login.Id);
     }
 
+    // Gives an employee's login a new password, e.g. when they have forgotten it. The old password can't be
+    // shown, because only the hash is stored. A locked account is opened again. Only the system owner may do
+    // this (checked by the API).
+    public async Task<ChangeResult> ResetPasswordAsync(Guid employeeId, string newPassword,
+        CancellationToken ct = default)
+    {
+        var login = await users.GetByEmployeeIdAsync(employeeId, ct);
+        if (login is null) return ChangeResult.Missing;
+
+        login.PasswordHash = hasher.Hash(login, newPassword);
+        login.FailedLoginCount = 0;
+        login.LockoutEndUtc = null;
+        await users.UpdateLoginStateAsync(login, ct);
+        return ChangeResult.Ok;
+    }
+
     // The logged-in user (null if the login was deleted after the token was made).
     public async Task<CurrentUser?> GetCurrentUserAsync(Guid userId, CancellationToken ct = default)
     {

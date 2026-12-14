@@ -7,17 +7,18 @@ import { BalancePanel } from "./balance";
 import { EmployeeTable } from "./EmployeeTable";
 import { EndDateForm } from "./EndDateForm";
 import { NewScheduleForm } from "./NewScheduleForm";
+import { ResetPasswordForm } from "./ResetPasswordForm";
 import { fromWorkWeek, fullTime, ScheduleTable, toWorkWeek } from "./schedule";
 
 interface Props {
-  /** Only the system owner can set an end date. */
-  canSetEndDate: boolean;
+  /** Only the system owner can set an end date and a new password. */
+  isSystemOwner: boolean;
   /** Change this number to load the list again (e.g. after creating an employee). */
   refreshKey?: number;
 }
 
 /** The employee list. The open employee shows balance, schedule history, a new schedule and the end date. */
-export function EmployeeAdmin({ canSetEndDate, refreshKey = 0 }: Props) {
+export function EmployeeAdmin({ isSystemOwner, refreshKey = 0 }: Props) {
   const { logout } = useAuth();
   const [employees, setEmployees] = useState<EmployeeResponse[] | null>(null);
   const [selected, setSelected] = useState<EmployeeResponse | null>(null);
@@ -119,13 +120,24 @@ export function EmployeeAdmin({ canSetEndDate, refreshKey = 0 }: Props) {
             }
           />
 
-          {canSetEndDate && (
+          {isSystemOwner && (
             <EndDateForm
               current={selected.terminationDate}
               onSave={(date) =>
                 change(
                   (id) => api.api.setTerminationDate(id, { terminationDate: date }),
                   date ? `End date set to ${date}.` : "End date removed.",
+                )
+              }
+            />
+          )}
+
+          {isSystemOwner && (
+            <ResetPasswordForm
+              onSave={(password) =>
+                change(
+                  (id) => api.api.resetPassword(id, { newPassword: password }),
+                  `${selected.name} has a new password.`,
                 )
               }
             />

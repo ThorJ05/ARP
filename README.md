@@ -78,6 +78,8 @@ but leaves out the E2E tests.
   so the accountant can still settle their holiday.
 - A failed login always gives the same answer, whether the email doesn't exist, the password is wrong
   or the account is locked. That way the login can't be used to find out which emails exist.
+- Passwords can't be recovered, because only the hash is stored. If an employee forgets their password,
+  the system owner gives them a new one, which also opens a locked account.
 
 ### Roles
 
@@ -106,6 +108,7 @@ Every endpoint needs a valid token unless it is marked as public.
 | See an employee's balances with expiry dates (`GET /api/employees/{id}/balances?date=`) | No | No | Yes | Yes |
 | Give an employee a new work schedule (`POST /api/employees/{id}/schedules`) | No | No | Yes | Yes |
 | Set an employee's end date (`PUT /api/employees/{id}/termination`) | No | No | No | Yes |
+| Give an employee a new password (`PUT /api/employees/{id}/password`) | No | No | No | Yes |
 | Own work schedule, read only (`GET /api/me/schedules`) | No | Only their own | No | No |
 | Queue of waiting requests, approve or decline holiday, cancellation and transfer requests (`/api/requests`) | No | No | Yes | No |
 | Global rules and company days off *(planned)* | No | No | No | Yes |

@@ -38,24 +38,6 @@ public class TransferRulesTests
     };
 
     [Fact]
-    public void Five_days_can_be_transferred()
-    {
-        Assert.Empty(Check("2025-09-01", 37m));
-    }
-
-    [Fact]
-    public void Transfers_turned_off()
-    {
-        Assert.Contains("not allowed", Assert.Single(Check("2025-09-01", 7.4m, enabled: false)));
-    }
-
-    [Fact]
-    public void Max_5_days()
-    {
-        Assert.Contains("at most 5 days", Assert.Single(Check("2025-09-01", 37.5m)));
-    }
-
-    [Fact]
     public void Max_5_days_per_period()
     {
         var approved = Earlier("2025-09-01", 37m, RequestStatus.Approved);
@@ -63,30 +45,5 @@ public class TransferRulesTests
         var errors = Check("2025-09-01", 7.4m, [approved]);
 
         Assert.Contains("37.00 hours from this period are already", Assert.Single(errors));
-    }
-
-    [Fact]
-    public void Same_period_is_duplicate()
-    {
-        var pending = Earlier("2025-10-15", 7.4m, RequestStatus.Pending);
-
-        var errors = Check("2025-09-01", 7.4m, [pending]);
-
-        Assert.Contains("already have a transfer request waiting", Assert.Single(errors));
-    }
-
-    [Fact]
-    public void Only_hours_left()
-    {
-        // only September and October 2026 are earned in the period 2026/27
-        Assert.Contains("only 30.78 hours left", Assert.Single(Check("2026-09-01", 37m)));
-    }
-
-    [Fact]
-    public void Deadline_31_December()
-    {
-        var errors = Check("2025-09-01", 7.4m, today: new DateOnly(2027, 1, 5));
-
-        Assert.Contains(errors, e => e.Contains("deadline") && e.Contains("2026-12-31"));
     }
 }

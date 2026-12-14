@@ -384,6 +384,10 @@ export interface TerminationRequest {
   terminationDate?: string | null;
 }
 
+export interface ResetPasswordRequest {
+  newPassword?: string;
+}
+
 export type QueryParamsType = Record<string | number, any>;
 export type ResponseFormat = keyof Omit<Body, "body" | "bodyUsed">;
 
@@ -1306,6 +1310,28 @@ export class Api<
     ) =>
       this.request<void, ProblemDetails | void>({
         path: `/api/employees/${id}/termination`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Employees
+     * @name ResetPassword
+     * @request PUT:/api/employees/{id}/password
+     * @secure
+     */
+    resetPassword: (
+      id: string,
+      data: ResetPasswordRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HttpValidationProblemDetails | void>({
+        path: `/api/employees/${id}/password`,
         method: "PUT",
         body: data,
         secure: true,

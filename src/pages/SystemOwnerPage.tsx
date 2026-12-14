@@ -16,7 +16,7 @@ export function SystemOwnerPage() {
       <CreateEmployeeForm onCreated={() => setRefreshKey((k) => k + 1)} />
         
 
-      <EmployeeAdmin canSetEndDate refreshKey={refreshKey} />
+      <EmployeeAdmin isSystemOwner refreshKey={refreshKey} />
 
       <section className="card wide">
         <h3>Global rules and company days off</h3>

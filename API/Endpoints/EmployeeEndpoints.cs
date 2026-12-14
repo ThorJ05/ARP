@@ -15,6 +15,7 @@ public record CreateEmployeeRequest(string Name, string Email, string Password, 
 public record CreatedEmployeeResponse(Guid EmployeeId, Guid UserId);
 public record NewScheduleRequest(DateOnly ValidFrom, WorkWeekDto Schedule);
 public record TerminationRequest(DateOnly? TerminationDate);
+public record ResetPasswordRequest(string NewPassword);
 
 public record EmployeeResponse(
     Guid Id, string Name, string? Email, DateOnly HireDate, DateOnly? TerminationDate,
@@ -51,6 +52,14 @@ public class NewScheduleRequestValidator : AbstractValidator<NewScheduleRequest>
     {
         RuleFor(x => x.ValidFrom).NotEmpty();
         RuleFor(x => x.Schedule).NotNull().SetValidator(new WorkWeekValidator());
+    }
+}
+
+public class ResetPasswordRequestValidator : AbstractValidator<ResetPasswordRequest>
+{
+    public ResetPasswordRequestValidator()
+    {
+        RuleFor(x => x.NewPassword).NotEmpty().MinimumLength(12).MaximumLength(200);
     }
 }
 
@@ -93,6 +102,13 @@ public static class EmployeeEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .WithName("SetTerminationDate")
             .WithSummary("Set or remove the last day of employment (system owner only)");
+
+        group.MapPut("/{id:guid}/password", ResetPassword)
+            .RequireAuthorization(Policies.SystemOwner)
+            .WithValidation<ResetPasswordRequest>()
+            .ProducesValidationProblem()
+            .WithName("ResetPassword")
+            .WithSummary("Give an employee a new password, e.g. when they have forgotten it (system owner only)");
     }
 
     private static async Task<Ok<List<EmployeeResponse>>> GetEmployees(EmployeeService employees, CancellationToken ct) =>
@@ -131,4 +147,7 @@ public static class EmployeeEndpoints
         Guid id, TerminationRequest request, EmployeeService employees, CancellationToken ct) =>
         ChangeResults.ToHttp(await employees.SetTerminationDateAsync(id, request.TerminationDate, ct));
 
+    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> ResetPassword(
+        Guid id, ResetPasswordRequest request, UserService users, CancellationToken ct) =>
+        ChangeResults.ToHttp(await users.ResetPasswordAsync(id, request.NewPassword, ct));
 }

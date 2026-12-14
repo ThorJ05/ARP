@@ -31,7 +31,7 @@ export function AccountantPage() {
         <IllnessForm onUnauthorized={logout} />
       </section>
 
-      <EmployeeAdmin canSetEndDate={false} />
+      <EmployeeAdmin isSystemOwner={false} />
     </>
   );
 }
