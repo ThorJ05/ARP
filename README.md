@@ -1,28 +1,23 @@
-# bun-react-template
+# ARP – Absence Resource Planning
 
-To install dependencies:
+The repository holds two independent applications:
+
+- `server/`: the .NET Web API (`API`, `Service`, `Domain`, `Infrastructure`) and the tests (`Tests`).
+  Open `server/ARP.slnx` in Rider or Visual Studio.
+- `client/`: the React client (TypeScript, Bun).
+
+`docker-compose.yml` in the root starts the local PostgreSQL database: `docker compose up -d`.
+
+To run the client (from `client/`):
 
 ```bash
 bun install
-```
-
-To start a development server:
-
-```bash
 bun dev
 ```
 
-To run for production:
-
-```bash
-bun start
-```
-
-This project was created using `bun init` in bun v1.3.14. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
-
 ## API client
 
-The TypeScript client in `src/api/api.ts` is generated from the backend's OpenAPI
+The TypeScript client in `client/src/api/api.ts` is generated from the backend's OpenAPI
 specification with [swagger-typescript-api](https://github.com/acacode/swagger-typescript-api),
 so the frontend and backend cannot drift apart. Do not edit the file by hand.
 
@@ -30,18 +25,18 @@ To regenerate it:
 
 1. Start the database: `docker compose up -d`
 2. Start the API (profile `http`, listens on `http://localhost:5288`)
-3. Run, from the repository root:
+3. Run, from `client/`:
 
 ```bash
 bun run generate:api
 ```
 
-Commit the updated `src/api/api.ts` in the same pull request as the backend change
+Commit the updated `client/src/api/api.ts` in the same pull request as the backend change
 (new or changed endpoints and DTOs).
 
 ## Tests
 
-Run the tests with `dotnet test ARP.slnx`. GitHub Actions runs the same command on every pull request,
+Run the tests with `dotnet test server/ARP.slnx`. GitHub Actions runs the same command on every pull request,
 but leaves out the E2E tests.
 
 - **Unit tests** (`Tests/Unit`): the holiday rules, which are plain code without a database:
@@ -60,9 +55,9 @@ but leaves out the E2E tests.
 - **E2E tests** (`Tests/E2E`): Playwright clicks through the website in a real browser: login, and an employee
   sends a request, the accountant declines it and the employee sees "Rejected". They need the whole system
   running, so they are skipped unless `E2E=1` is set. To run them:
-  1. First time only: `pwsh Tests/bin/Debug/net10.0/playwright.ps1 install chromium`
-  2. `docker compose up -d`, then `dotnet run --project API`, and `bun dev` in another terminal
-  3. `$env:E2E = "1"; dotnet test Tests --filter "Category=E2E"`
+  1. First time only: `pwsh server/Tests/bin/Debug/net10.0/playwright.ps1 install chromium`
+  2. `docker compose up -d`, then `dotnet run --project server/API`, and `bun dev` in `client/`
+  3. `$env:E2E = "1"; dotnet test server/Tests --filter "Category=E2E"`
 
 ## Security
 
