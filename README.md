@@ -43,7 +43,7 @@ We implemented login with three roles, PBKDF2 password hashing and a 15-minute l
 
 Employees can preview, send and cancel holiday requests and see the cost and any broken rules before sending. The accountant approves or declines requests with a reason, and an approval is saved together with its ledger entries in one transaction. The system also has a personal holiday calendar, a team overview and the number of people away each day, without showing anyone's balance to colleagues. Unit tests cover the calculations and business rules.
 
-<!-- Screenshot of the board at the end of milestone 2, with date -->
+![The board at the end of milestone 2](docs/milestone2.png)
 
 ### Milestone 3: Polish (15-12-26)
 
@@ -341,17 +341,20 @@ See [Sustainability](#sustainability) for the Lighthouse results.
 
 ## Workflow management
 
-We managed the work on a GitHub Project board (see **Projects** on the repository). The work was split into epics with user stories and acceptance criteria, and the board has five columns: Backlog, Ready, In progress, In review and Done. That way everyone could see who was working on what, which user stories were done, and what was needed before an issue was finished.
+For this project we used Github projects for managing the workflow. You can see the github project board by clicking “project” on our repo.
+The work was broken down into issues on the project kanban board. The project board is separated into five columns that also determine the process and order of our work: Backlog, Ready, In progress, In review and Done.
+Each issue has a clear goal and is broken down into smaller user stories with acceptance criteria.
+This method of managing the project helped the group approach the project and tasks in a structured manner. It allowed the group to always have an overview of every task with a clear board displaying which group member was working on the specific task, which user stories were already done and which criterias were required before the issue was satisfactorily fulfilled.
 
-Each issue went through the same steps:
+Each issue was approached and fulfilled the same way:
+1. Choose an issue and drag it to the Ready or In progress column.
+2. Create a new branch from master inside the feature folder.
+3. Read the acceptance criteria and make one user story at a time.
+4. Once done, push to your current branch and create a pull request.
+5. Move the issue to the In review column and have a collaborator review the pull request.
+6. Github Actions creates the client and runs tests on the pull request.
+7. Once the pull request is approved, the current branch gets merged with master.
 
-1. Move the issue to Ready or In progress.
-2. Create a branch from master, for example `feature/11-holiday-overview`.
-3. Work through the user stories one at a time, using the acceptance criteria.
-4. Push the branch and open a pull request.
-5. Move the issue to In review and have another group member review the pull request.
-6. GitHub Actions runs the tests on the pull request.
-7. When the pull request is approved and the tests pass, it is merged into master.
 
 ## Further work
 
