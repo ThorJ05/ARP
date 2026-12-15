@@ -1,5 +1,6 @@
 import type { EmployeeResponse } from "../api/api";
 import { formatDate } from "../utils/dates";
+import { hours } from "../utils/format";
 
 interface Props {
   employees: EmployeeResponse[];
@@ -30,8 +31,8 @@ export function EmployeeTable({ employees, selectedId, onOpen }: Props) {
             <td>{formatDate(e.hireDate)}</td>
             <td>{formatDate(e.terminationDate)}</td>
             <td className="number">{e.currentWeeklyHours?.toFixed(2) ?? "-"}</td>
-            <td className="number">{(e.weeks1To5Hours ?? 0).toFixed(2)}</td>
-            <td className="number">{(e.week6Hours ?? 0).toFixed(2)}</td>
+            <td className="number">{hours(e.weeks1To5Hours)}</td>
+            <td className="number">{hours(e.week6Hours)}</td>
             <td>
               <button type="button" onClick={() => onOpen(e)}>
                 Open

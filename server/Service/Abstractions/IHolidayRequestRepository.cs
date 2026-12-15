@@ -13,6 +13,8 @@ public interface IHolidayRequestRepository
     Task UpdateStatusAsync(Guid id, RequestStatus status, CancellationToken ct = default);
 
     // Saves the accountant's decision and the new ledger entries in one transaction.
-    Task SaveDecisionAsync(HolidayRequest request, IReadOnlyCollection<LedgerEntry> entries,
-        CancellationToken ct = default);
+    // Only saves if the request still has the status it had before the decision (previousStatus).
+    // Returns false if someone else decided it first (e.g. a double click), and then nothing is saved.
+    Task<bool> SaveDecisionAsync(HolidayRequest request, RequestStatus previousStatus,
+        IReadOnlyCollection<LedgerEntry> entries, CancellationToken ct = default);
 }

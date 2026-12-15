@@ -25,6 +25,9 @@ public class RequestReviewService(
 {
     private static readonly RequestStatus[] Waiting = [RequestStatus.Pending, RequestStatus.CancellationRequested];
 
+    // shown if the request was decided by someone else (or a double click) while this decision was being made
+    private const string AlreadyDecided = "The request has already been decided.";
+
     public async Task<IReadOnlyList<QueueItem>> GetQueueAsync(CancellationToken ct = default)
     {
         var names = (await employees.GetAllAsync(ct)).ToDictionary(e => e.Employee.Id, e => e.Employee.Name);
@@ -70,15 +73,16 @@ public class RequestReviewService(
         var request = await holidays.GetByIdAsync(requestId, ct);
         if (request is null) return ChangeResult.Missing;
 
-        var cancellation = request.Status == RequestStatus.CancellationRequested;
+        var statusBefore = request.Status;
+        var cancellation = statusBefore == RequestStatus.CancellationRequested;
         var error = approve
             ? request.Approve(userId, reason, clock.UtcNow)
             : request.Decline(userId, reason, clock.UtcNow);
         if (error is not null) return ChangeResult.Invalid(error);
 
         var entries = approve ? await LedgerEntriesAsync(request, cancellation, ct) : [];
-        await holidays.SaveDecisionAsync(request, entries, ct);
-        return ChangeResult.Ok;
+        var saved = await holidays.SaveDecisionAsync(request, statusBefore, entries, ct);
+        return saved ? ChangeResult.Ok : ChangeResult.Invalid(AlreadyDecided);
     }
 
     public async Task<ChangeResult> DecideTransferAsync(Guid transferId, bool approve, string? reason, Guid userId,
@@ -100,8 +104,8 @@ public class RequestReviewService(
             entries = RequestLedger.Transfer(transfer, account.Id, clock.Today);
         }
 
-        await transfers.SaveDecisionAsync(transfer, entries, ct);
-        return ChangeResult.Ok;
+        var saved = await transfers.SaveDecisionAsync(transfer, entries, ct);
+        return saved ? ChangeResult.Ok : ChangeResult.Invalid(AlreadyDecided);
     }
 
     // approved holiday uses the hours of each working day, an approved cancellation gives them back

@@ -4,7 +4,7 @@ import { api } from "../api/client";
 import { daysInMonth, isoDate, isWeekend, weekdayIndex } from "../utils/calendar";
 import { today } from "../utils/dates";
 import { errorMessage, isUnauthorized } from "../utils/errors";
-import { accountLabel } from "./balance";
+import { accountLabel, hours } from "../utils/format";
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -20,8 +20,6 @@ interface Props {
   month: number;
   onUnauthorized: () => void;
 }
-
-const hours = (value?: number) => (value ?? 0).toFixed(2);
 
 /** A month calendar of my own holiday, with my remaining holiday. */
 export function MyCalendar({ year, month, onUnauthorized }: Props) {
@@ -45,16 +43,14 @@ export function MyCalendar({ year, month, onUnauthorized }: Props) {
     return () => {
       current = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [year, month]);
+  }, [year, month]); // load again when the user changes month
 
   useEffect(() => {
     api.api
       .getMyBalances({})
       .then(({ data }) => setBalances(data))
       .catch(fail);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, []); // the balances are only loaded once, when the calendar is shown
 
   const todayDate = today();
   const off = new Set(calendar?.daysOff ?? []);

@@ -14,6 +14,8 @@ public interface ITransferRequestRepository
     
 
     // Saves the accountant's decision and the new ledger entries in one transaction.
-    Task SaveDecisionAsync(TransferRequest transfer, IReadOnlyCollection<LedgerEntry> entries,
+    // Only saves if the transfer is still pending. Returns false if someone else decided it first
+    // (e.g. a double click), and then nothing is saved.
+    Task<bool> SaveDecisionAsync(TransferRequest transfer, IReadOnlyCollection<LedgerEntry> entries,
         CancellationToken ct = default);
 }

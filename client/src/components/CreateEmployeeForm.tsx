@@ -3,7 +3,7 @@ import { api } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { today } from "../utils/dates";
 import { errorMessage, isUnauthorized } from "../utils/errors";
-import { fullTime, ScheduleFields, toWorkWeek, type DayTimes } from "./schedule";
+import { fullTime, ScheduleFields, toWorkWeek, type DayTimes } from "./Schedule";
 
 interface Props {
   onCreated: () => void;

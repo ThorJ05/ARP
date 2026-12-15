@@ -51,22 +51,30 @@ public class HolidayRequestRepository(AppDbContext context) : IHolidayRequestRep
             .UpdateAsync(ct);
     }
 
-    public async Task SaveDecisionAsync(HolidayRequest request, IReadOnlyCollection<LedgerEntry> entries,
-        CancellationToken ct = default)
+    public async Task<bool> SaveDecisionAsync(HolidayRequest request, RequestStatus previousStatus,
+        IReadOnlyCollection<LedgerEntry> entries, CancellationToken ct = default)
     {
         await using var db = context.CreateLinqToDBConnection();
         await using var transaction = await db.BeginTransactionAsync(ct);
 
-        await db.GetTable<HolidayRequest>()
-            .Where(r => r.Id == request.Id)
+        // only update the request if nobody has decided it in the meantime
+        var updated = await db.GetTable<HolidayRequest>()
+            .Where(r => r.Id == request.Id && r.Status == previousStatus)
             .Set(r => r.Status, request.Status)
             .Set(r => r.DecisionReason, request.DecisionReason)
             .Set(r => r.DecidedByUserId, request.DecidedByUserId)
             .Set(r => r.DecidedAtUtc, request.DecidedAtUtc)
             .UpdateAsync(ct);
+        if (updated == 0)
+        {
+            await transaction.RollbackAsync(ct);
+            return false;
+        }
+
         foreach (var entry in entries)
             await db.InsertAsync(entry, token: ct);
 
         await transaction.CommitAsync(ct);
+        return true;
     }
 }

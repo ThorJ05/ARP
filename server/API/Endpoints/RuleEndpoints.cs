@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace BusinessEsbjerg.Holiday.Api.Endpoints;
 
-// What the API sends back (I give you these, since they're just data)
+// What the API sends back: every rule with all its values.
 public record RuleValueResponse(string Value, DateOnly EffectiveFrom);
 
 public record RuleResponse(string Key, string? Description, List<RuleValueResponse> Values)
@@ -45,12 +45,11 @@ public class ApplyPresetDtoValidator : AbstractValidator<ApplyPresetDto>
     }
 }
 
-
 public static class RuleEndpoints
 {
     public static void MapRuleEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("api/rules").WithTags("rules").RequireAuthorization(Policies.SystemOwner);
+        var group = app.MapGroup("/api/rules").WithTags("Rules").RequireAuthorization(Policies.SystemOwner);
 
         group.MapGet("/", GetRules)
             .WithName("GetRules")
@@ -61,7 +60,7 @@ public static class RuleEndpoints
             .ProducesValidationProblem()
             .WithName("ChangeRule")
             .WithSummary("Add a new value for a rule from a start date (old values are kept)");
-        
+
         group.MapGet("/presets", GetPresets)
             .WithName("GetRulePresets")
             .WithSummary("The rule presets the system owner can apply");
@@ -73,7 +72,6 @@ public static class RuleEndpoints
             .WithSummary("Apply a preset from a start date (adds new values, old values are kept)");
     }
 
-    // return all rules as RuleResponse
     private static async Task<Ok<List<RuleResponse>>> GetRules(RuleService rules, CancellationToken ct) =>
         TypedResults.Ok((await rules.GetAllAsync(ct)).Select(RuleResponse.From).ToList());
 
@@ -81,7 +79,7 @@ public static class RuleEndpoints
         RuleChangeDto change,
         RuleService rules, CancellationToken ct) =>
         ChangeResults.ToHttp(await rules.ChangeAsync(key, change.Value, change.EffectiveFrom, ct));
-    
+
     private static Ok<List<RulePresetResponse>> GetPresets(RuleService rules) =>
         TypedResults.Ok(rules.GetPresets().Select(RulePresetResponse.From).ToList());
 

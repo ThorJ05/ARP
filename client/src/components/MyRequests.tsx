@@ -1,14 +1,6 @@
 import type { MyRequestResponse } from "../api/api";
-import { accountLabel } from "./balance";
 import { formatDate } from "../utils/dates";
-
-const statusLabels: Record<string, string> = {
-  Pending: "Waiting for approval",
-  Approved: "Approved",
-  Rejected: "Rejected",
-  CancellationRequested: "Cancellation requested",
-  Cancelled: "Cancelled",
-};
+import { accountLabel, hours, statusLabel } from "../utils/format";
 
 interface Props {
   requests: MyRequestResponse[];
@@ -37,8 +29,8 @@ export function MyRequests({ requests, onCancel }: Props) {
             <td>{formatDate(r.startDate)}</td>
             <td>{formatDate(r.endDate)}</td>
             <td>{accountLabel(r.account)}</td>
-            <td className="number">{(r.hours ?? 0).toFixed(2)}</td>
-            <td>{statusLabels[r.status ?? ""] ?? r.status}</td>
+            <td className="number">{hours(r.hours)}</td>
+            <td>{statusLabel(r.status)}</td>
             <td>
               {r.decidedAtUtc && <span className="muted">{formatDate(r.decidedAtUtc)} </span>}
               {r.decisionReason}

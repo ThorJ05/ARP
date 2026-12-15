@@ -27,23 +27,31 @@ public class TransferRequestRepository(AppDbContext context) : ITransferRequestR
         return await db.GetTable<TransferRequest>().FirstOrDefaultAsync(t => t.Id == id, ct);
     }
 
-    public async Task SaveDecisionAsync(TransferRequest transfer, IReadOnlyCollection<LedgerEntry> entries,
+    public async Task<bool> SaveDecisionAsync(TransferRequest transfer, IReadOnlyCollection<LedgerEntry> entries,
         CancellationToken ct = default)
     {
         await using var db = context.CreateLinqToDBConnection();
         await using var transaction = await db.BeginTransactionAsync(ct);
 
-        await db.GetTable<TransferRequest>()
-            .Where(t => t.Id == transfer.Id)
+        // only update the transfer if it is still pending, so it can't be decided twice
+        var updated = await db.GetTable<TransferRequest>()
+            .Where(t => t.Id == transfer.Id && t.Status == RequestStatus.Pending)
             .Set(t => t.Status, transfer.Status)
             .Set(t => t.DecisionReason, transfer.DecisionReason)
             .Set(t => t.DecidedByUserId, transfer.DecidedByUserId)
             .Set(t => t.DecidedAtUtc, transfer.DecidedAtUtc)
             .UpdateAsync(ct);
+        if (updated == 0)
+        {
+            await transaction.RollbackAsync(ct);
+            return false;
+        }
+
         foreach (var entry in entries)
             await db.InsertAsync(entry, token: ct);
 
         await transaction.CommitAsync(ct);
+        return true;
     }
 
     // Newest first, so the latest request is at the top of the list.

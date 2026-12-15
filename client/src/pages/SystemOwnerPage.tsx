@@ -19,7 +19,7 @@ export function SystemOwnerPage() {
       <EmployeeAdmin isSystemOwner refreshKey={refreshKey} />
 
       <section className="card wide">
-        <h3>Global rules and company days off</h3>
+        <h3>Global rules</h3>
         <RulesAdmin onUnauthorized={logout} />
       </section>
         <section className="card wide">

@@ -37,8 +37,10 @@ public class CreateEmployeeRequestValidator : AbstractValidator<CreateEmployeeRe
     public CreateEmployeeRequestValidator()
     {
         RuleFor(x => x.Name).NotEmpty().MaximumLength(200);
+        // email is null when it's missing from the request, so check that before Trim()
         RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(200)
-            .Must(email => email.Trim().EndsWith(User.CompanyEmailDomain, StringComparison.OrdinalIgnoreCase))
+            .Must(email => email is not null
+                && email.Trim().EndsWith(User.CompanyEmailDomain, StringComparison.OrdinalIgnoreCase))
             .WithMessage($"Email must end with {User.CompanyEmailDomain}.");
         RuleFor(x => x.Password).NotEmpty().MinimumLength(12).MaximumLength(200);
         RuleFor(x => x.HireDate).NotEmpty();

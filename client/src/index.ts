@@ -1,41 +1,21 @@
 import { serve } from "bun";
 import index from "./index.html";
 
+// Serves the React app. All data comes from the API (server/API), so there are no routes here
+// except the page itself.
 const server = serve({
   routes: {
-    // Serve index.html for all unmatched routes.
+    // every address gets index.html, and React Router shows the right page
     "/*": index,
-
-    "/api/hello": {
-      async GET(req) {
-        return Response.json({
-          message: "Hello, world!",
-          method: "GET",
-        });
-      },
-      async PUT(req) {
-        return Response.json({
-          message: "Hello, world!",
-          method: "PUT",
-        });
-      },
-    },
-
-    "/api/hello/:name": async req => {
-      const name = req.params.name;
-      return Response.json({
-        message: `Hello, ${name}!`,
-      });
-    },
   },
 
   development: process.env.NODE_ENV !== "production" && {
-    // Enable browser hot reloading in development
+    // reload the browser when a file changes
     hmr: true,
 
-    // Echo console logs from the browser to the server
+    // show the browser's console messages in the terminal too
     console: true,
   },
 });
 
-console.log(`🚀 Server running at ${server.url}`);
+console.log(`Client running at ${server.url}`);
