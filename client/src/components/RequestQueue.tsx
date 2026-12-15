@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import type { QueueItemResponse } from "../api/api";
 import { api } from "../api/client";
 import { errorMessage, isUnauthorized } from "../utils/errors";
-import { accountLabel } from "./balance";
 import { formatDate } from "../utils/dates";
+import { accountLabel, hours } from "../utils/format";
 
 const kindLabels: Record<string, string> = {
   Holiday: "Holiday",
@@ -11,12 +11,9 @@ const kindLabels: Record<string, string> = {
   Transfer: "Transfer",
 };
 
-const hours = (value?: number) => (value ?? 0).toFixed(2);
-
 interface Props {
   onUnauthorized: () => void;
 }
-
 
 // Requests waiting for the accountant. Declining needs a reason, so the employee knows why.
 export function RequestQueue({ onUnauthorized }: Props) {
@@ -24,6 +21,8 @@ export function RequestQueue({ onUnauthorized }: Props) {
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // true while a decision is being sent, so the buttons can't be clicked twice
+  const [busy, setBusy] = useState(false);
 
   const fail = useCallback(
     (err: unknown) => (isUnauthorized(err) ? onUnauthorized() : setError(errorMessage(err))),
@@ -42,10 +41,10 @@ export function RequestQueue({ onUnauthorized }: Props) {
     void load();
   }, [load]);
 
-  
   async function decide(item: QueueItemResponse, approve: boolean) {
     setMessage(null);
     setError(null);
+    setBusy(true);
     const transfer = item.kind === "Transfer";
     const send = approve
       ? transfer ? api.api.approveTransferRequest : api.api.approveHolidayRequest
@@ -55,8 +54,9 @@ export function RequestQueue({ onUnauthorized }: Props) {
       setMessage(`${item.employeeName}: ${approve ? "approved" : "declined"}.`);
       await load();
     } catch (err) {
-      
       fail(err);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -114,10 +114,10 @@ export function RequestQueue({ onUnauthorized }: Props) {
                   />
                 </td>
                 <td className="buttons">
-                  <button type="button" onClick={() => void decide(item, true)}>
+                  <button type="button" disabled={busy} onClick={() => void decide(item, true)}>
                     Approve
                   </button>
-                  <button type="button" onClick={() => void decide(item, false)}>
+                  <button type="button" disabled={busy} onClick={() => void decide(item, false)}>
                     Decline
                   </button>
                 </td>

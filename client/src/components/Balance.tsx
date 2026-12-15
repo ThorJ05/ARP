@@ -2,15 +2,7 @@ import { useEffect, useState } from "react";
 import type { BalanceResponse } from "../api/api";
 import { formatDate, today } from "../utils/dates";
 import { errorMessage, isUnauthorized } from "../utils/errors";
-
-const accountLabels: Record<string, string> = {
-  Weeks1To5: "Weeks 1-5",
-  Week6: "Week 6",
-};
-
-export const accountLabel = (account?: string | null) => accountLabels[account ?? ""] ?? account ?? "";
-
-const hours = (value?: number) => (value ?? 0).toFixed(2);
+import { accountLabel, hours } from "../utils/format";
 
 interface Props {
   /** Loads the balances on a date (today when the date is undefined). */

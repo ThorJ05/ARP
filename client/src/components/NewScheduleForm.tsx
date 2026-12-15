@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { today } from "../utils/dates";
-import { ScheduleFields, type DayTimes } from "./schedule";
+import { ScheduleFields, type DayTimes } from "./Schedule";
 
 interface Props {
   /** The times the form starts with (the schedule in use, so only the changes need typing). */

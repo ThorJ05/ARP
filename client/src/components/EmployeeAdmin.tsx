@@ -3,12 +3,12 @@ import type { EmployeeResponse, ScheduleResponse } from "../api/api";
 import { api } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { errorMessage, isUnauthorized } from "../utils/errors";
-import { BalancePanel } from "./balance";
+import { BalancePanel } from "./Balance";
 import { EmployeeTable } from "./EmployeeTable";
 import { EndDateForm } from "./EndDateForm";
 import { NewScheduleForm } from "./NewScheduleForm";
 import { ResetPasswordForm } from "./ResetPasswordForm";
-import { fromWorkWeek, fullTime, ScheduleTable, toWorkWeek } from "./schedule";
+import { fromWorkWeek, fullTime, ScheduleTable, toWorkWeek } from "./Schedule";
 
 interface Props {
   /** Only the system owner can set an end date and a new password. */

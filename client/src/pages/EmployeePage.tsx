@@ -2,11 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import type { MyRequestResponse, MyTransferResponse, ScheduleResponse } from "../api/api";
 import { api } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
-import { BalancePanel } from "../components/balance";
+import { BalancePanel } from "../components/Balance";
 import { HolidayRequestForm } from "../components/HolidayRequestForm";
 import { MyRequests } from "../components/MyRequests";
 import { MyTransfers } from "../components/MyTransfers";
-import { ScheduleTable } from "../components/schedule";
+import { ScheduleTable } from "../components/Schedule";
 import { TransferRequestForm } from "../components/TransferRequestForm";
 import { errorMessage, isUnauthorized } from "../utils/errors";
 

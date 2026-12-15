@@ -3,6 +3,7 @@ import type { ApprovedHolidayResponse } from "../api/api";
 import { api } from "../api/client";
 import { errorMessage, isUnauthorized } from "../utils/errors";
 import { formatDate } from "../utils/dates";
+import { hours } from "../utils/format";
 
 interface Props {
   onUnauthorized: () => void;
@@ -40,7 +41,7 @@ export function IllnessForm({ onUnauthorized }: Props) {
     setBusy(true);
     try {
       const { data } = await api.api.registerIllness(requestId, { firstSickDay, lastSickDay });
-      setMessage(`${selected?.employeeName} got ${(data.hoursGivenBack ?? 0).toFixed(2)} hours back.`);
+      setMessage(`${selected?.employeeName} got ${hours(data.hoursGivenBack)} hours back.`);
       setFirstSickDay("");
       setLastSickDay("");
     } catch (err) {

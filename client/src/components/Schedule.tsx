@@ -1,5 +1,6 @@
 import type { ScheduleResponse, WorkWeekDto } from "../api/api";
 import { formatDate } from "../utils/dates";
+import { hours } from "../utils/format";
 
 export const days = ["monday", "tuesday", "wednesday", "thursday", "friday"] as const;
 export type Day = (typeof days)[number];
@@ -75,7 +76,7 @@ export function ScheduleFields({ times, onChange }: { times: DayTimes; onChange:
           />
         </div>
       ))}
-      <p className="muted">{weeklyHours(times).toFixed(2)} hours a week</p>
+      <p className="muted">{hours(weeklyHours(times))} hours a week</p>
     </fieldset>
   );
 }
@@ -106,7 +107,7 @@ export function ScheduleTable({ schedules }: { schedules: ScheduleResponse[] }) 
               const end = shortTime(s.week?.[`${d}End`]);
               return <td key={d}>{start ? `${start}-${end}` : "off"}</td>;
             })}
-            <td className="number">{(s.weeklyHours ?? 0).toFixed(2)}</td>
+            <td className="number">{hours(s.weeklyHours)}</td>
           </tr>
         ))}
       </tbody>

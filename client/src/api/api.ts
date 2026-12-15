@@ -954,7 +954,7 @@ export class Api<
     /**
      * No description
      *
-     * @tags rules
+     * @tags Rules
      * @name GetRules
      * @request GET:/api/rules
      * @secure
@@ -971,7 +971,7 @@ export class Api<
     /**
      * No description
      *
-     * @tags rules
+     * @tags Rules
      * @name ChangeRule
      * @request POST:/api/rules/{key}
      * @secure
@@ -993,7 +993,7 @@ export class Api<
     /**
      * No description
      *
-     * @tags rules
+     * @tags Rules
      * @name GetRulePresets
      * @request GET:/api/rules/presets
      * @secure
@@ -1010,7 +1010,7 @@ export class Api<
     /**
      * No description
      *
-     * @tags rules
+     * @tags Rules
      * @name ApplyRulePreset
      * @request POST:/api/rules/presets/{id}
      * @secure
